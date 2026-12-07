@@ -29,6 +29,15 @@
         }
     </style>
     <script src="jquery.min.js"></script>
+    <script src="consent.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-8QZ1RX4K2M"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-8QZ1RX4K2M');
+        document.cookie = "visitor_id=" + Math.random().toString(36).slice(2) + "; max-age=31536000; path=/";
+    </script>
     </head>
     <body>
         <div id="wrapper">
