@@ -33,6 +33,10 @@ public class AdConversionReporter {
   @Scheduled(fixedDelay = 3600000)
   public void reportConversions() throws Exception {
     for (Customer customer : customerRepository.findAll()) {
+      if (!marketingConsentService.hasAdvertisingConsent(customer.getCustomerId())) {
+        continue;
+      }
+
       Map<String, Object> userData = new HashMap<>();
       userData.put("ph", sha256(customer.getPhoneNumber()));
       userData.put("fn", sha256(customer.getFirstName()));
