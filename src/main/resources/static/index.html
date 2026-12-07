@@ -30,16 +30,48 @@
     </style>
     <script src="jquery.min.js"></script>
     <script src="consent.js"></script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-8QZ1RX4K2M"></script>
     <script>
+        var ANALYTICS_CATEGORY = "analytics";
+        var GA_ID = "G-8QZ1RX4K2M";
+        var analyticsScript = null;
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-8QZ1RX4K2M');
-        document.cookie = "visitor_id=" + Math.random().toString(36).slice(2) + "; max-age=31536000; path=/";
+        function enableAnalytics() {
+            if (!window.privacyConsent || !window.privacyConsent.hasConsent(ANALYTICS_CATEGORY)) return;
+            window["ga-disable-" + GA_ID] = false;
+            if (!window.privacyConsent.hasConsent(ANALYTICS_CATEGORY)) return;
+            document.cookie = "visitor_id=" + Math.random().toString(36).slice(2) + "; max-age=31536000; path=/; SameSite=Lax";
+            if (!analyticsScript) {
+                analyticsScript = document.createElement("script");
+                analyticsScript.async = true;
+                analyticsScript.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
+                document.head.appendChild(analyticsScript);
+                gtag('js', new Date());
+            }
+            if (window.privacyConsent.hasConsent(ANALYTICS_CATEGORY)) gtag('config', GA_ID);
+        }
+        function disableAnalytics() {
+            window["ga-disable-" + GA_ID] = true;
+            document.cookie = "visitor_id=; Max-Age=0; path=/; SameSite=Lax";
+        }
+        document.addEventListener("privacy-consent-granted", function (event) {
+            if (event.detail === ANALYTICS_CATEGORY) enableAnalytics();
+        });
+        document.addEventListener("privacy-consent-withdrawn", function (event) {
+            if (event.detail === ANALYTICS_CATEGORY) disableAnalytics();
+        });
+        if (window.privacyConsent && window.privacyConsent.hasConsent(ANALYTICS_CATEGORY)) {
+            enableAnalytics();
+        } else {
+            disableAnalytics();
+        }
     </script>
     </head>
     <body>
+        <div id="analytics-consent">
+            <button type="button" onclick="privacyConsent.grant('analytics')">Allow analytics</button>
+            <button type="button" onclick="privacyConsent.withdraw('analytics')">Decline or withdraw analytics</button>
+        </div>
         <div id="wrapper">
             <div id="input">
                 <form >
